@@ -8,8 +8,12 @@ sap-cpq-axi)
 	REPO=https://github.com/CanidiumLLC/sap-cpq-axi
 	PY=3.12.15
 	;;
+sap-workflow-axi)
+	REPO=https://github.com/CanidiumLLC/sap-workflow-axi
+	PY=3.12.15
+	;;
 *)
-	echo "usage: curl -LsSf https://canidiumllc.github.io/toolkits/install.sh | sh -s <toolkit>   (toolkits: sap-cpq-axi)" >&2
+	echo "usage: curl -LsSf https://canidiumllc.github.io/toolkits/install.sh | sh -s <toolkit>   (toolkits: sap-cpq-axi, sap-workflow-axi)" >&2
 	exit 64
 	;;
 esac

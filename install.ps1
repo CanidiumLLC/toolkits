@@ -7,8 +7,13 @@ switch ($Toolkit) {
         $Py = "3.12.15"
         $BuildTailLength = 194
     }
+    "sap-workflow-axi" {
+        $Repo = "https://github.com/CanidiumLLC/sap-workflow-axi"
+        $Py = "3.12.15"
+        $BuildTailLength = 109
+    }
     default {
-        Write-Output "usage: `$env:TOOLKIT='<toolkit>'; powershell -ExecutionPolicy ByPass -c `"irm https://canidiumllc.github.io/toolkits/install.ps1 | iex`"   (toolkits: sap-cpq-axi)"
+        Write-Output "usage: `$env:TOOLKIT='<toolkit>'; powershell -ExecutionPolicy ByPass -c `"irm https://canidiumllc.github.io/toolkits/install.ps1 | iex`"   (toolkits: sap-cpq-axi, sap-workflow-axi)"
         throw "toolkit-install-stopped"
     }
 }
