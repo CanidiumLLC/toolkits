@@ -35,8 +35,10 @@ function Update-Path {
     $Paths = @([Environment]::GetEnvironmentVariable("Path", "User"), [Environment]::GetEnvironmentVariable("Path", "Machine"), $env:Path)
     $env:Path = "$HOME\.local\bin;" + ($Paths -join ";")
 }
-function Invoke-Bounded($File, $Arguments, $Seconds, $Out) {
-    $Redirect = if ($Out) { @{ RedirectStandardOutput = $Out } } else { @{} }
+function Invoke-Bounded($File, $Arguments, $Seconds, $Out, $Err) {
+    $Redirect = @{}
+    if ($Out) { $Redirect.RedirectStandardOutput = $Out }
+    if ($Err) { $Redirect.RedirectStandardError = $Err }
     $P = Start-Process -FilePath $File -ArgumentList $Arguments -NoNewWindow -PassThru @Redirect
     $null = $P.Handle
     if ($P.WaitForExit($Seconds * 1000)) { return $P.ExitCode }
@@ -65,11 +67,14 @@ if (-not (Has git)) {
         $Release = Invoke-RestMethod -UseBasicParsing "https://api.github.com/repos/git-for-windows/git/releases/latest"
         $Asset = $Release.assets | Where-Object { $_.name -match "^Git-[\d.]+-$Arch\.exe$" } | Select-Object -First 1
         $GitSetup = Join-Path $env:TEMP $Asset.name
-        Write-Output "  installing $($Asset.name) for your user (about a minute)"
+        Write-Output "  installing Git for Windows, $($Asset.name) (about a minute)"
         Invoke-WebRequest -UseBasicParsing $Asset.browser_download_url -OutFile $GitSetup
     } catch { Stop-Install "could not download Git for Windows" "check the network connection, then paste the install command again" }
-    Start-Process -FilePath $GitSetup -ArgumentList "/VERYSILENT /NORESTART /NOCANCEL /SP- /CURRENTUSER" -Wait
+    Write-Output "  Windows may ask 'Do you want to allow this app to make changes to your device?' Click Yes."
+    Write-Output "  (If you see no window, click the flashing shield in the taskbar.)"
+    $GitInstall = Start-Process -FilePath $GitSetup -ArgumentList "/VERYSILENT /NORESTART /NOCANCEL /SP- /CURRENTUSER" -Wait -PassThru
     Remove-Item $GitSetup -ErrorAction SilentlyContinue
+    if ($GitInstall.ExitCode -eq 2) { Stop-Install "the Windows permission prompt for Git was declined or timed out" "paste the install command again and click Yes" }
     Update-Path
     if (-not (Has git)) { Stop-Install "Git did not install" "install Git from https://git-scm.com/download/win (or ask IT), then paste the install command again" }
 }
@@ -130,8 +135,8 @@ if ($env:TOOLKIT_SOURCE) {
     $env:GCM_INTERACTIVE = "never"
     $env:GIT_TERMINAL_PROMPT = "0"
     $Answer = $null; $Pair = $null
-    $Code = Invoke-Bounded $GitExe "ls-remote $Repo HEAD" 120 (Join-Path $env:TEMP "toolkit-ls-remote.txt")
-    if ($Code -ne 0) { Stop-Install "GitHub did not give read access to $Repo" "ask $Owner for read access to $Repo, then paste the install command again" }
+    $Code = Invoke-Bounded $GitExe "ls-remote $Repo HEAD" 120 (Join-Path $env:TEMP "toolkit-ls-remote.txt") (Join-Path $env:TEMP "toolkit-ls-remote-err.txt")
+    if ($Code -ne 0) { Stop-Install "GitHub did not give read access to ${Repo}: either your GitHub account cannot read it, or the Canidium Toolkit Installer app is not installed on it" "ask $Owner for read access to $Repo; if you already have it, $Owner adds the repository in the Canidium Toolkit Installer app's Repository access settings. Then paste the install command again" }
     Write-Output "  ok  signed in; read access"
 }
 

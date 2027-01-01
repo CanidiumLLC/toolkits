@@ -63,7 +63,8 @@ else
 fi
 
 step "3/4 GitHub access to $REPO"
-NO_ACCESS="ask $OWNER for read access to $REPO, then paste the install command again"
+NO_ACCESS_WHY="GitHub did not give read access to $REPO: either your GitHub account cannot read it, or the Canidium Toolkit Installer app is not installed on it"
+NO_ACCESS="ask $OWNER for read access to $REPO; if you already have it, $OWNER adds the repository in the Canidium Toolkit Installer app's Repository access settings. Then paste the install command again"
 REFRESH=
 if [ -n "${TOOLKIT_SOURCE:-}" ]; then
 	echo "  skipped: installing from $TOOLKIT_SOURCE"
@@ -106,7 +107,7 @@ else
 	GIT_TERMINAL_PROMPT=0
 	export GIT_CONFIG_COUNT GIT_CONFIG_KEY_0 GIT_CONFIG_VALUE_0 GCM_INTERACTIVE GIT_TERMINAL_PROMPT
 	ACCESS=
-	git ls-remote "$REPO" HEAD >/dev/null 2>&1 || stop "GitHub did not give read access to $REPO" "$NO_ACCESS"
+	git ls-remote "$REPO" HEAD >/dev/null 2>&1 || stop "$NO_ACCESS_WHY" "$NO_ACCESS"
 	echo "  ok  signed in; read access"
 fi
 
